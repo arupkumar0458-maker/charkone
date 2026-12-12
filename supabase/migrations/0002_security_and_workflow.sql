@@ -517,6 +517,10 @@ begin
     'rc_role()', 'rc_is_admin()', 'rc_is_staff()', 'rc_is_kitchen()', 'rc_is_waiter()', 'rc_is_team()']
   loop execute format('grant execute on function public.%s to authenticated', f); end loop;
 end $$;
+-- Customer sessions are Supabase anonymous users, whose database role is `authenticated`.
+-- Keep direct table writes revoked from `anon`; allow only the checked order RPC there as well
+-- so projects with anonymous RPC role claims can place orders.
+grant execute on function public.rc_place_order(int, jsonb, text, text, text, text, text) to anon;
 revoke execute on function public.rc_set_bill(text, jsonb) from authenticated;
 revoke execute on function public.rc_next(text) from authenticated;
 revoke execute on function public.rc_my_bill(text) from authenticated;
