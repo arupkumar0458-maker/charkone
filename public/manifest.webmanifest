@@ -1,0 +1,16 @@
+{
+  "name": "CharKone RestoCafe",
+  "short_name": "RestoCafe",
+  "description": "Scan the table QR, order from your phone, track your food and pay one bill by UPI or at the counter.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFBEA",
+  "theme_color": "#0F1B3D",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

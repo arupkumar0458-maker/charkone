@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-cream-100 font-sans text-ink-900 antialiased;
+    background-image: radial-gradient(900px 480px at 8% -8%, #fff6c8, transparent), radial-gradient(700px 420px at 100% 0%, #ffe9a8aa, transparent);
+    background-attachment: fixed;
+  }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline-none ring-4 ring-ink-900/30 ring-offset-2 ring-offset-cream-100; }
+  ::selection { @apply bg-saffron-300 text-ink-900; }
+  input, textarea, select { @apply min-h-11; }
+}
+
+@layer components {
+  /* Bengali alpona-inspired strip (pure SVG, no raster) */
+  .alpona {
+    height: 26px;
+    background-color: #FFF6D8;
+    border-top: 3px solid #FFC72C;
+    background-size: 52px 26px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='26'%3E%3Cg transform='translate(26 13)'%3E%3Cg fill='%23FFC72C'%3E%3Cellipse rx='3' ry='8'/%3E%3Cellipse rx='3' ry='8' transform='rotate(60)'/%3E%3Cellipse rx='3' ry='8' transform='rotate(120)'/%3E%3C/g%3E%3Ccircle r='4' fill='%230F1B3D'/%3E%3Ccircle r='1.6' fill='%23FFC72C'/%3E%3C/g%3E%3Ccircle cy='13' r='2.4' fill='%232B5DBF'/%3E%3Ccircle cx='52' cy='13' r='2.4' fill='%232B5DBF'/%3E%3C/svg%3E");
+  }
+  .field { @apply w-full rounded-xl border border-saffron-200 bg-white px-4 py-3 text-base placeholder:text-chai-500/70 transition-shadow; }
+  .scroll-hide { scrollbar-width: none; }
+  .scroll-hide::-webkit-scrollbar { display: none; }
+}
+
+@media print {
+  #root { display: none !important; }
+  body { background: #fff !important; }
+}
