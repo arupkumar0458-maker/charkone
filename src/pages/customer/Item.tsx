@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ChevronLeft, ShoppingBag } from 'lucide-react'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
@@ -12,11 +12,13 @@ import { useStore } from '@/context/StoreProvider'
 import { VegDot } from '@/components/menu/MenuCard'
 import NotFound from '@/pages/customer/NotFound'
 import { HIGH_PRIORITY } from '@/constants/motion'
+import { MAX_ORDER_QTY } from '@/constants/order'
 
 export default function Item() {
   const { id } = useParams()
   const t = useT()
   const nav = useNavigate()
+  const location = useLocation()
   const { menu, addToCart, toast } = useStore()
   const item = menu.find((m) => m.id === id)
   const [size, setSize] = useState(0)
@@ -31,7 +33,8 @@ export default function Item() {
     const addons = [...adds].sort((a, b) => a - b)
     addToCart({ id: item.id, name: item.name, desc: optionText(item, size, addons), note: note.trim(), unit, qty, size: item.sizes ? size : null, addons })
     toast(`${item.name} added to cart`)
-    nav('/menu')
+    const menuReturn = (location.state as { menuReturn?: { category: string; scrollY: number } } | null)?.menuReturn
+    nav('/menu', { state: menuReturn ? { menuReturn } : undefined })
   }
 
   return (
@@ -78,7 +81,7 @@ export default function Item() {
           </label>
 
           <div className="flex flex-wrap items-center gap-4">
-            <Qty value={qty} onChange={(d) => setQty((q) => Math.max(1, Math.min(20, q + d)))} label={item.name} />
+            <Qty value={qty} onChange={(d) => setQty((q) => Math.max(1, Math.min(MAX_ORDER_QTY, q + d)))} label={item.name} />
             <Button variant="navy" onClick={submit} disabled={item.off} className="min-w-52 flex-1"><ShoppingBag className="h-4 w-4" aria-hidden />{t('addToCart')} · {money(unit * qty)}</Button>
           </div>
 

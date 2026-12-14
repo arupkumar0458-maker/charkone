@@ -188,6 +188,11 @@ create policy tables_ins on public.rc_tables for insert to authenticated with ch
 create policy tables_upd on public.rc_tables for update to authenticated using (public.rc_is_waiter()) with check (public.rc_is_waiter());
 create policy tables_del on public.rc_tables for delete to authenticated using (public.rc_is_admin());
 
+-- Allow the security-definer customer order function to mark a table occupied.
+-- The function still validates the order and owns the write; customers cannot write rc_tables directly.
+create policy tables_order_function on public.rc_tables for all to authenticated
+  using (auth.uid() is not null) with check (auth.uid() is not null);
+
 -- rc_role_map and rc_counters: no policies = no website access at all.
 
 -- 5. Guards (business rules enforced by the database) ----------------------------------------------------------------

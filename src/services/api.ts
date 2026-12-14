@@ -42,6 +42,7 @@ export const api = {
   requestCounter: (billId: string) => rpc<Bill>('rc_request_counter', { p_bill: billId }),
   cancelPayRequest: (billId: string) => rpc<Bill>('rc_cancel_pay_request', { p_bill: billId }),
   submitUpi: (billId: string, ref: string) => rpc<Bill>('rc_submit_upi', { p_bill: billId, p_ref: ref }),
+  settleBill: (billId: string, method: 'Cash' | 'UPI') => rpc<Bill>('rc_settle_bill', { p_bill: billId, p_method: method }),
   addReview: (r: Omit<Review, 'at'>) => rpc<Review>('rc_add_review', { p_name: r.name, p_stars: r.stars, p_text: r.text }),
   addBooking: (b: Omit<Booking, 'at'>) => rpc<Booking>('rc_add_booking', { p_name: b.name, p_mobile: b.mobile, p_date: b.date, p_time: b.time, p_guests: b.guests }),
   addMessage: (m: Omit<Message, 'at'>) => rpc<Message>('rc_add_message', { p_name: m.name, p_email: m.email, p_mobile: m.mobile, p_subject: m.subject, p_message: m.message }),

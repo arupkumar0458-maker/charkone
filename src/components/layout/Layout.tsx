@@ -17,8 +17,11 @@ function SyncWarning() {
 }
 
 export default function Layout() {
-  const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  const location = useLocation()
+  const { pathname } = location
+  useEffect(() => {
+    if (!(pathname === '/menu' && (location.state as { menuReturn?: unknown } | null)?.menuReturn)) window.scrollTo(0, 0)
+  }, [pathname, location.state])
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[90] focus:rounded-full focus:bg-ink-900 focus:px-4 focus:py-2 focus:text-white">Skip to content</a>

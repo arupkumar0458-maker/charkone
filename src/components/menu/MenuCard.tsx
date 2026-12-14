@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { motion } from 'motion/react'
 import { Heart } from 'lucide-react'
 import { cn } from '@/utils/cn'
@@ -13,8 +13,9 @@ export function VegDot({ veg }: { veg: boolean }) {
   return <span className={`inline-block h-3.5 w-3.5 shrink-0 rounded-sm border-2 p-px ${c}`} role="img" aria-label={veg ? 'Vegetarian' : 'Non-vegetarian'}><span className={`block h-full w-full rounded-full ${veg ? 'bg-leaf-600' : 'bg-chili-600'}`} /></span>
 }
 
-export default function MenuCard({ item, index = 0 }: { item: MenuItem; index?: number }) {
+export default function MenuCard({ item, index = 0, category }: { item: MenuItem; index?: number; category: string }) {
   const t = useT()
+  const location = useLocation()
   const { favs, toggleFav } = useStore()
   const fav = favs.includes(item.id)
   return (
@@ -26,7 +27,7 @@ export default function MenuCard({ item, index = 0 }: { item: MenuItem; index?: 
       transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.03 }}
       className={cn('group relative overflow-hidden rounded-2xl border border-saffron-200 bg-cream-50 shadow-soft transition-shadow hover:shadow-lift', item.off && 'opacity-75')}
     >
-      <Link to={`/item/${item.id}`} className="block focus-visible:rounded-2xl" aria-label={`${item.name}, ${money(item.price)}${item.off ? ', sold out' : ''}`}>
+      <Link to={`/item/${item.id}`} state={{ menuReturn: { category, scrollY: window.scrollY, from: location.pathname } }} className="block focus-visible:rounded-2xl" aria-label={`${item.name}, ${money(item.price)}${item.off ? ', sold out' : ''}`}>
         <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-saffron-200 to-saffron-400">
           {item.img ? (
             <img src={item.img} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />

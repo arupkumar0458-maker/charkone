@@ -10,6 +10,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { MENU } from '@/constants/menu'
 import { SEED_REVIEWS } from '@/constants/reviews'
 import { SITE } from '@/constants/site'
+import { MAX_ORDER_QTY } from '@/constants/order'
 import { ACCEPTS_ORDERS, hydrateBill, isUnpaid, mergeItems, stampInfo } from '@/features/billing/billing'
 import { buildDemo } from '@/features/demo/seed'
 import { advance } from '@/features/orders/kitchen'
@@ -77,7 +78,7 @@ export interface StoreActions {
   cancelPayRequest: (billId: string) => Promise<Result>
   submitUpi: (billId: string, ref: string) => Promise<Result>
   rejectUpi: (billId: string) => void
-  settleBill: (billId: string, method: PayMethod) => void
+  settleBill: (billId: string, method: PayMethod) => Promise<Result>
   redeemStamp: (mobile: string) => void
   attachCustomer: (billId: string, c: { name: string; mobile: string }) => Result
   /** Local (demo) mode only: makes a code shown on screen. */
@@ -156,7 +157,8 @@ function StoreInner({ children }: { children: ReactNode }) {
 
   const menu = useMemo(() => MENU.map((m) => ({ ...m, price: overrides[m.id]?.price ?? m.price, off: !!overrides[m.id]?.off })), [overrides])
   const totals = useMemo(() => calcTotals(cart), [cart])
-  const cartCount = cart.reduce((a, l) => a + l.qty, 0)
+  // Badge represents dish types, regardless of portions or option variants.
+  const cartCount = new Set(cart.map((l) => l.id)).size
   const bills = useMemo(() => rawBills.map((b) => hydrateBill(b, orders)), [rawBills, orders])
   const hydratedRef = useRef(bills); hydratedRef.current = bills
   const reviewUrl = settings.reviewUrl || ''
@@ -218,10 +220,10 @@ function StoreInner({ children }: { children: ReactNode }) {
       const table = prefs.table
 
       let bill: Bill | null = null
-      if (m) bill = billsRef.current.find((b) => ACCEPTS_ORDERS.includes(b.status) && b.mobile === m) || null
+      if (m) bill = billsRef.current.find((b) => ACCEPTS_ORDERS.includes(b.status) && b.mobile === m && b.table === table) || null
       if (!bill) {
         const sb = billsRef.current.find((b) => b.id === sessionRef.current.billId && ACCEPTS_ORDERS.includes(b.status))
-        if (sb && (!m || !sb.mobile || sb.mobile === m)) bill = sb
+        if (sb && sb.table === table && (!m || !sb.mobile || sb.mobile === m)) bill = sb
       }
       let billId: string
       if (bill) {
@@ -273,10 +275,10 @@ function StoreInner({ children }: { children: ReactNode }) {
       toggleFav: (id) => setFavs((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id])),
       addToCart: (line) => setCart((c) => {
         const i = c.findIndex((l) => l.id === line.id && l.desc === line.desc && l.note === line.note)
-        if (i < 0) return [...c, line]
-        return c.map((l, k) => (k === i ? { ...l, qty: Math.min(20, l.qty + line.qty) } : l))
+        if (i < 0) return [...c, { ...line, qty: Math.min(MAX_ORDER_QTY, line.qty) }]
+        return c.map((l, k) => (k === i ? { ...l, qty: Math.min(MAX_ORDER_QTY, l.qty + line.qty) } : l))
       }),
-      changeQty: (i, d) => setCart((c) => c.flatMap((l, k) => (k !== i ? [l] : l.qty + d < 1 ? [] : [{ ...l, qty: Math.min(20, l.qty + d) }]))),
+      changeQty: (i, d) => setCart((c) => c.flatMap((l, k) => (k !== i ? [l] : l.qty + d < 1 ? [] : [{ ...l, qty: Math.min(MAX_ORDER_QTY, l.qty + d) }]))),
       removeLine: (i) => setCart((c) => c.filter((_, k) => k !== i)),
 
       placeOrder: async (input) => {
@@ -302,13 +304,19 @@ function StoreInner({ children }: { children: ReactNode }) {
       rejectUpi: (billId) => patchBill(billId, (b) => (b.status === 'upi_pending' ? { ...b, status: 'open', upiRef: '', upiAmount: null } : b)),
 
       /** Cashier: closes the bill as paid (Cash or UPI). Counts one visit. The table stays occupied until "Customer left". */
-      settleBill: (billId, method) => {
+      settleBill: async (billId, method) => {
         const b = hydratedRef.current.find((x) => x.id === billId)
-        if (!b || b.status === 'paid') return
+        if (!b || b.status === 'paid') return fail('This bill is already closed')
         const iso = new Date().toISOString()
-        patchBill(billId, (x) => ({ ...x, status: 'paid', payMethod: method, paidAt: iso, paidTotal: b.total }))
+        if (CLOUD) {
+          try { mergeBills([await api.settleBill(billId, method)]); }
+          catch (e) { return fail(errText(e)) }
+        } else {
+          patchBill(billId, (x) => ({ ...x, status: 'paid', payMethod: method, paidAt: iso, paidTotal: b.total }))
+        }
         const mob = b.mobile
         if (mob) setAccounts((a) => (a[mob] ? { ...a, [mob]: { ...a[mob], visits: a[mob].visits + 1 } } : a))
+        return ok()
       },
 
       /** Cashier: the customer collected the free chai from a full stamp card. */

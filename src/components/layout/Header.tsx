@@ -51,7 +51,7 @@ export default function Header() {
           </button>
           {myBill && isUnpaid(myBill) && <Link to="/bill" className="hidden min-h-11 sm:flex items-center gap-1.5 rounded-full bg-leaf-600 px-3 text-sm font-bold text-white hover:bg-leaf-700" aria-label={`My bill, ${money(myBill.total)}`}><Receipt className="h-4 w-4" aria-hidden />{money(myBill.total)}</Link>}
           <AccountMenu />
-          <Link to="/cart" className="relative hidden min-h-11 min-w-11 place-items-center rounded-full border border-saffron-200 bg-white hover:bg-saffron-100 md:grid" aria-label={`Cart, ${cartCount} items`}>
+          <Link to="/cart" className="relative hidden min-h-11 min-w-11 place-items-center rounded-full border border-saffron-200 bg-white hover:bg-saffron-100 md:grid" aria-label={`Cart, ${cartCount} dish types`}>
             <ShoppingBag className="h-5 w-5" aria-hidden />
             {cartCount > 0 && (
               <motion.span key={cartCount} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={spring} className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-chili-600 px-1 text-[11px] font-bold text-white">{cartCount}</motion.span>

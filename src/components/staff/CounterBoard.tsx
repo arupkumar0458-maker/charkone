@@ -42,7 +42,15 @@ function BillCardStaff({ b, onView }: { b: HydratedBill; onView: (b: HydratedBil
   const st = acc ? stampInfo(acc) : null
   const [attach, setAttach] = useState(false)
   const [method, setMethod] = useState<PayMethod>('Cash')
-  const pay = (m: PayMethod) => { settleBill(b.id, m); toast(`Bill ${b.id.slice(3)} paid · ${m}`) }
+  const [paying, setPaying] = useState(false)
+  const pay = async (m: PayMethod) => {
+    if (paying) return
+    setPaying(true)
+    const result = await settleBill(b.id, m)
+    setPaying(false)
+    if (result.ok) toast(`Bill ${b.id.slice(3)} paid · ${m}`)
+    else toast(result.error)
+  }
   const hot = b.status === 'counter' || b.status === 'upi_pending'
   return (
     <li className={`${card} ${hot ? 'ring-2 ring-saffron-400' : ''}`}>
@@ -74,11 +82,11 @@ function BillCardStaff({ b, onView }: { b: HydratedBill; onView: (b: HydratedBil
 
       <div className="mt-3 grid gap-2">
         {b.status === 'upi_pending' ? (
-          <div className="flex gap-2"><Button variant="success" className="flex-1" onClick={() => pay('UPI')}>UPI received</Button><Button variant="danger" className="flex-1" onClick={() => rejectUpi(b.id)}>Not received</Button></div>
+          <div className="flex gap-2"><Button variant="success" className="flex-1" loading={paying} onClick={() => void pay('UPI')}>UPI received</Button><Button variant="danger" className="flex-1" onClick={() => rejectUpi(b.id)}>Not received</Button></div>
         ) : (
           <div className="flex gap-2">
             <select aria-label="Payment received as" value={method} onChange={(e) => setMethod(e.target.value as PayMethod)} className="field !w-auto"><option>Cash</option><option>UPI</option></select>
-            <Button variant="success" className="flex-1" onClick={() => pay(method)}>Received · close bill</Button>
+            <Button variant="success" className="flex-1" loading={paying} onClick={() => void pay(method)}>Received · close bill</Button>
           </div>
         )}
         <div className="flex gap-2">
