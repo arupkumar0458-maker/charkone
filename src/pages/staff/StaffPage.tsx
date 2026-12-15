@@ -6,12 +6,13 @@ import Button from '@/components/ui/Button'
 import CloudPill from '@/components/ui/CloudPill'
 import PinGate from '@/components/ui/PinGate'
 import Tabs, { type TabItem } from '@/components/ui/Tabs'
-import CounterBoard from '@/components/staff/CounterBoard'
-import KitchenBoard from '@/components/staff/KitchenBoard'
+import CounterPage from '@/components/staff/counter/CounterPage'
+import KitchenPage from '@/components/staff/kitchen/KitchenPage'
+import ServePage from '@/components/staff/serve/ServePage'
 import SetupProblem from '@/components/staff/SetupProblem'
 import StockBoard from '@/components/staff/StockBoard'
 import TablesBoard from '@/components/staff/TablesBoard'
-import WaiterBoard from '@/components/staff/WaiterBoard'
+import { currentStaffRole } from '@/features/staff/permissions'
 import { kitchenStage } from '@/features/orders/kitchen'
 import { beep, primeAudio, useAudioReady, useStaffAlerts } from '@/hooks/useStaffAlerts'
 import { usePersisted } from '@/services/supabase/sync'
@@ -28,12 +29,12 @@ const SCREEN: Record<StaffMode, { title: string; gate: string; hint: string; tab
   waiter: { title: 'Waiter', gate: 'Waiter login', hint: 'Food ready to serve and table status.', tabs: ['waiter', 'tables'] },
 }
 
-const BOARD: Record<Tab, () => ReactNode> = {
-  kitchen: () => <KitchenBoard />,
-  waiter: () => <WaiterBoard />,
-  tables: () => <TablesBoard />,
-  billing: () => <CounterBoard />,
-  stock: () => <StockBoard />,
+const BOARD: Record<Tab, ReactNode> = {
+  kitchen: null, // rendered in the component (needs role + sound state)
+  waiter: null, // rendered in the component (needs role + sound state)
+  tables: <TablesBoard />,
+  billing: null, // rendered below (needs role)
+  stock: <StockBoard />,
 }
 
 export default function StaffPage({ mode }: { mode: StaffMode }) {
@@ -46,6 +47,8 @@ export default function StaffPage({ mode }: { mode: StaffMode }) {
   const soundOn = allowed && sound
   const audioReady = useAudioReady(soundOn)
   useStaffAlerts({ orders, bills, enabled: soundOn, toast })
+  const role = currentStaffRole(auth) ?? 'staff'
+  const toggleSound = () => { if (!sound) { primeAudio(); toast('Sound alerts on') } setSound(!sound) }
 
   if (!allowed) {
     return (
@@ -73,7 +76,7 @@ export default function StaffPage({ mode }: { mode: StaffMode }) {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-3xl font-bold">{screen.title} <CloudPill className="ml-2 align-middle font-sans" /></h1>
+        <h1 className="mr-auto flex items-center gap-2.5 text-3xl font-bold"><img src="/images/logo.png" alt="RestoCafe" className="h-9 w-auto shrink-0" />{screen.title} <CloudPill className="ml-2 align-middle font-sans" /></h1>
         <Button variant={sound ? 'success' : 'outline'} aria-pressed={sound} onClick={() => { if (!sound) { primeAudio(); toast('Sound alerts on') } setSound(!sound) }}>
           {sound ? <Bell className="h-4 w-4" aria-hidden /> : <BellOff className="h-4 w-4" aria-hidden />}{sound ? 'Sound on' : 'Sound off'}
         </Button>
@@ -87,7 +90,7 @@ export default function StaffPage({ mode }: { mode: StaffMode }) {
           🔔 Sound is waiting for permission. Click here once (the browser blocks sound until you click the page).
         </button>
       )}
-      {BOARD[tab]()}
+      {tab === 'kitchen' ? <KitchenPage role={role} sound={sound} onToggleSound={toggleSound} /> : tab === 'waiter' ? <ServePage role={role} sound={sound} onToggleSound={toggleSound} /> : tab === 'billing' ? <CounterPage role={role} /> : BOARD[tab]}
     </>
   )
 }

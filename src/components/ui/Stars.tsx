@@ -14,7 +14,7 @@ export default function Stars({ value, onChange, size = 'h-4 w-4' }: { value: nu
     <div role="radiogroup" aria-label="Rating" className="inline-flex">
       {[1, 2, 3, 4, 5].map((n) => (
         <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => onChange(n)} className="grid h-11 w-9 place-items-center">
-          <Star className={cn('h-7 w-7 transition-transform hover:scale-110', n <= value ? 'fill-saffron-400 text-saffron-400' : 'text-saffron-200')} />
+          <Star className={cn(size === 'h-4 w-4' ? 'h-7 w-7' : size, 'transition-transform hover:scale-110', n <= value ? 'fill-saffron-400 text-saffron-400' : 'text-saffron-200')} />
         </button>
       ))}
     </div>

@@ -21,7 +21,7 @@ export const CAT_LABELS: Record<Category, [en: string, bn: string]> = {
   dessert: ['Dessert', 'ডেজার্ট'],
 }
 
-const CAT: Record<Category, { emoji: string; veg: boolean; desc: string; addons?: AddonOption[] }> = {
+export const CAT: Record<Category, { emoji: string; veg: boolean; desc: string; addons?: AddonOption[] }> = {
   beverages: { emoji: '🍹', veg: true, desc: 'Cool, fresh and made to order.' },
   hot: { emoji: '☕', veg: true, desc: 'Served piping hot.' },
   shakes: { emoji: '🥤', veg: true, desc: 'Thick, chilled shake. Add extra ice cream for ₹30.', addons: [['Extra Ice Cream', 30]] },

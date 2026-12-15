@@ -10,7 +10,7 @@ import type { HydratedBill } from '@/types/domain'
 
 export function billText(b: HydratedBill, reviewUrl = ''): string {
   const lines = b.items.map((l) => `${l.qty} x ${l.name}${l.desc ? ` (${l.desc})` : ''}  ${money(l.unit * l.qty)}`)
-  return [`${SITE.fullName} · Bill ${b.id}`, `Table ${pad2(b.table)}${b.name ? ` · ${b.name}` : ''}`, dateOf(b.createdAt) + ' ' + timeOf(b.createdAt), ...lines,
+  return [`${SITE.fullName} · Bill ${b.id}`, ...(b.status === 'upi_pending' ? ['TEMPORARY PAYMENT PROOF – NOT AN OFFICIAL PAID BILL'] : []), `Table ${pad2(b.table)}${b.name ? ` · ${b.name}` : ''}`, dateOf(b.createdAt) + ' ' + timeOf(b.createdAt), ...lines,
     `Subtotal ${money(b.sub)}`, `CGST ${money(b.cgst)}  SGST ${money(b.sgst)}`, `TOTAL ${money(b.total)}`,
     b.status === 'paid' ? `Paid by ${b.payMethod}` : `Status: ${STATUS_TEXT[b.status]}`,
     ...(b.status === 'paid' && reviewUrl ? ['', `Enjoyed it? Rate us: ${reviewUrl}`] : []), `Thank you for visiting ${SITE.fullName}!`].join('\n')
@@ -37,6 +37,7 @@ export default function BillView({ bill: b }: { bill: HydratedBill }) {
           {b.name && (<><dt className="text-chai-500">Customer</dt><dd className="text-right font-bold">{b.name}{b.mobile ? ` · ${prettyMobile(b.mobile)}` : ''}</dd></>)}
           <dt className="text-chai-500">Orders</dt><dd className="text-right font-bold">{b.orders.length} ({b.orders.map((o) => `#${o.id.slice(-3)}`).join(', ')})</dd>
         </dl>
+        <div className="scrollable-content max-h-[240px] overflow-y-auto pr-1">
         <ul className="divide-y divide-saffron-100 border-y border-saffron-200 py-1">
           {b.items.map((l, i) => (
             <li key={i} className="flex justify-between gap-3 py-1.5">
@@ -45,9 +46,10 @@ export default function BillView({ bill: b }: { bill: HydratedBill }) {
             </li>
           ))}
         </ul>
+        </div>
         <div className="mt-2"><Summary data={b} split /></div>
         <p className="mt-3 text-center text-xs text-chai-500">
-          {paid ? `PAID by ${b.payMethod} · ${dateOf(b.paidAt || b.createdAt)} ${timeOf(b.paidAt)}` : b.status === 'upi_pending' ? 'UPI PAYMENT SENT · cashier is confirming' : `UNPAID · ${STATUS_TEXT[b.status]}`}
+          {paid ? `PAID by ${b.payMethod} · ${dateOf(b.paidAt || b.createdAt)} ${timeOf(b.paidAt)}` : b.status === 'upi_pending' ? 'TEMPORARY PAYMENT PROOF – NOT AN OFFICIAL PAID BILL · UPI submitted, cashier confirming' : `UNPAID · ${STATUS_TEXT[b.status]}`}
         </p>
         <p className="mt-1 text-center text-xs text-chai-500">Thank you for visiting {SITE.fullName}!</p>
       </div>

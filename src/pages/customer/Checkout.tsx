@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { ChevronLeft } from 'lucide-react'
 import Summary from '@/components/order/Summary'
 import Button from '@/components/ui/Button'
@@ -10,17 +10,21 @@ import { isMobile, money, pad2 } from '@/utils/format'
 import { useT } from '@/hooks/useT'
 import { calcTotals } from '@/utils/pricing'
 import { useStore } from '@/context/StoreProvider'
+import { useUiSound } from '@/hooks/useUiSound'
 
 /** Step 2: payment comes first. Choose UPI or Pay at Counter, then the order is confirmed and sent to the kitchen. */
 export default function Checkout() {
   const t = useT()
   const nav = useNavigate()
+  const location = useLocation()
+  const { play: uiSound } = useUiSound()
+  const routeMethod = (location.state as { method?: unknown } | null)?.method
   const { cart, totals, table, user, accounts, myAccount, myBill, placeOrder, toast } = useStore()
   /** A profile we already know for this number (this phone's own profile in cloud mode). */
   const known = (m: string) => accounts[m] ?? (m === user && myAccount && myAccount.name !== 'Guest' ? myAccount : undefined)
   const [name, setName] = useState((user && known(user)?.name) || '')
   const [mobile, setMobile] = useState(user || '')
-  const [method, setMethod] = useState<PayChoice>('upi')
+  const [method, setMethod] = useState<PayChoice>(routeMethod === 'counter' ? 'counter' : 'upi')
   const [ref, setRef] = useState('')
   const [errs, setErrs] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
@@ -52,11 +56,12 @@ export default function Checkout() {
     if (Object.keys(er).length) return
     lock.current = true
     setBusy(true)
-    // Short pause so "Confirming…" is readable; the order itself is saved (and checked by the café) meanwhile.
+    // Short pause so "Placing Your Order..." is readable; navigation happens only after the backend confirms.
     const [r] = await Promise.all([placeOrder({ name: name.trim(), mobile, method, upiRef: ref }), new Promise((ok) => setTimeout(ok, 500))])
-    if (r.ok && r.value) { nav(`/order/${r.value}`, { replace: true }); return }
+    if (r.ok && r.value) { uiSound('add'); nav(`/order/${r.value}`, { replace: true }); return }
     lock.current = false
     setBusy(false)
+    uiSound('error')
     toast(r.ok ? 'Could not place the order. Please try again.' : r.error)
   }
 
@@ -112,7 +117,7 @@ export default function Checkout() {
           </section>
 
           <Button type="submit" variant="navy" loading={busy} className="w-full py-3.5 text-base">
-            {busy ? 'Confirming…' : method === 'upi' ? `I have paid ${money(due.total)} · Confirm order` : `Confirm order · pay ${money(due.total)} at counter`}
+            {busy ? 'Placing Your Order...' : method === 'upi' ? `I have paid ${money(due.total)} · Confirm order` : `Confirm order · pay ${money(due.total)} at counter`}
           </Button>
         </div>
       </div>

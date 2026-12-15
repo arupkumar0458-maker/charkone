@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; scrollbar-width: none; }
   body {
     @apply bg-cream-100 font-sans text-ink-900 antialiased;
     background-image: radial-gradient(900px 480px at 8% -8%, #fff6c8, transparent), radial-gradient(700px 420px at 100% 0%, #ffe9a8aa, transparent);
@@ -27,6 +27,41 @@
   .field { @apply w-full rounded-xl border border-saffron-200 bg-white px-4 py-3 text-base placeholder:text-chai-500/70 transition-shadow; }
   .scroll-hide { scrollbar-width: none; }
   .scroll-hide::-webkit-scrollbar { display: none; }
+  html::-webkit-scrollbar { display: none; }
+  .scrollable-content { overflow-y: auto; scrollbar-width: none; }
+  .scrollable-content::-webkit-scrollbar { display: none; }
+
+  .rc-spark-ray {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--spark-len, 9px);
+    height: 2.5px;
+    border-radius: 9999px;
+    background: var(--spark-color, #FFC629);
+    transform-origin: 0 50%;
+    animation: rc-spark-shoot var(--spark-dur, 420ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+@keyframes rc-spark-shoot {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--spark-angle, 0deg)) translateX(2px) scaleX(0.5);
+  }
+  70% {
+    opacity: 0.95;
+    transform: rotate(var(--spark-angle, 0deg)) translateX(var(--spark-dist, 22px)) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle, 0deg)) translateX(calc(var(--spark-dist, 22px) + 6px)) scaleX(0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rc-spark-ray { animation: none; opacity: 0; }
 }
 
 @media print {

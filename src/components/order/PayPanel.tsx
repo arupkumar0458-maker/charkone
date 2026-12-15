@@ -38,7 +38,7 @@ export default function PayPanel({ bill, onReceipt }: { bill: HydratedBill; onRe
       <div className="space-y-3 text-sm">
         <p className="flex items-center justify-between"><span>Status</span><Badge tone="yellow"><Clock className="h-3 w-3" aria-hidden />Confirming UPI</Badge></p>
         <p className="rounded-xl border border-dashed border-saffron-500 bg-saffron-100 p-3 text-xs">
-          You said you paid {money(bill.upiAmount ?? bill.total)} by UPI{bill.upiRef ? ` (ref ${bill.upiRef})` : ''}. The cashier will confirm it shortly and your bill will be closed. This bill is locked, so any new order goes on a new bill.
+          <b>TEMPORARY PAYMENT PROOF – NOT AN OFFICIAL PAID BILL.</b> You said you paid {money(bill.upiAmount ?? bill.total)} by UPI{bill.upiRef ? ` (ref ${bill.upiRef})` : ''}. The cashier will confirm it shortly and your bill will be closed. This bill is locked, so any new order goes on a new bill.
         </p>
         <Button variant="outline" className="w-full" onClick={onReceipt}><Receipt className="h-4 w-4" aria-hidden />View bill</Button>
       </div>
